@@ -1,0 +1,128 @@
+---
+title: "Programming in Base R"
+format: html
+editor: visual
+---
+
+## Task 1
+
+### Treatment Data
+
+Input data from homework instructions document as vectors. Data shows blood pressure from 20 patients before and after treatment
+
+```{r}
+pre_bp <- c(120, 151, 125, 126, 115, 132, 132, 129, 134, 139, 127, 122, 127, 135, 133, 128, 147, 138, 140, 132)
+
+post_bp <- c(127, 145, 135, 122, 115, 122, 123, 126, 126, 129, 132, 146, 120, 114, 121, 120, 128, 120, 133, 115)
+```
+
+Naming vectors to associate values with patients
+
+```{r}
+patient <- paste("Subject", 1:20, sep = "_")
+
+names(pre_bp) <- patient
+names(post_bp) <- patient
+```
+
+Creating new vector that has the blood pressure difference. Finding information about the effectiveness of the treatment.
+
+-   What is the mean decrease in blood pressure across all patients?
+
+-   Which patients benefited from the treatment (the blood pressure decreased after treatment)?
+
+    -   How much did their blood pressure decrease?
+
+-   Of the patients who benefited from the treatment, what was their mean bp decrease?
+
+```{r}
+diff_bp <- post_bp - pre_bp
+
+mean(diff_bp)
+
+which(diff_bp > 0)
+
+diff_bp[diff_bp > 0]
+
+mean(diff_bp[diff_bp > 0])
+```
+
+## Task 2
+
+### Treatment Data
+
+Creating data frame to house the variables of patient, blood pressure before treatment, blood pressure after treatment, and the difference in blood pressure
+
+*Using row.names=NULL as suggested in class discussion board*
+
+```{r}
+bp_df_tr <- data.frame(patient, pre_bp, post_bp, diff_bp, row.names = NULL)
+```
+
+Returning only rows of the data frame where the diff_bp column is negative
+
+```{r}
+neg_diff <- bp_df_tr$diff_bp < 0
+bp_df_tr[neg_diff,]
+```
+
+Creating Boolean to correspond with which patients blood pressure was in a suitable range after the treatment (less than 120). This vector is added to the data frame as low_bp
+
+```{r}
+low_bp <- post_bp < 120
+
+bp_df_tr$low_bp <- low_bp
+```
+
+Printing data frame nicely. 
+
+```{r}
+knitr::kable(bp_df_tr)
+```
+
+## Task 3
+
+### Placebo Data
+
+Creating a data frame like the one for the treatment group. Only 10 patients were given the placebo. Using the same variable names so that it will be easier to compare the two groups later
+
+```{r}
+pre_bp <- c(138, 135, 147, 117, 152, 134, 114, 121, 131, 130)
+post_bp <- c(105, 136, 123, 130, 134, 143, 135, 139, 120, 124)
+
+patient <- paste("Subject", 1:10, sep = "_")
+
+diff_bp <- post_bp - pre_bp
+low_bp <- post_bp < 120
+
+bp_df_pl <- data.frame(patient, pre_bp, post_bp, diff_bp, low_bp)
+```
+
+## Combining Treatment and Placebo
+
+Creating a list that houses all the blood pressure data. Assigning names to the reflect the two data sources
+
+```{r}
+bp_data <- list(bp_df_tr, bp_df_pl)
+names(bp_data) <- c("treatment", "placebo")
+```
+
+Showing the output of the three ways to index a list. From left to right it is \[\], \[\[\]\], and \$.
+
+```{r}
+sing_brack <- bp_data[1]
+doub_brack <- bp_data[[1]]
+doll_sign <- bp_data$treatment
+
+knitr::kable(
+  list(sing_brack, doub_brack, doll_sign),
+  caption = "Three Tables Showing the Ways to Index a List.",
+  booktabs = TRUE, valign = 't'
+)
+```
+
+Accessing the pre_bp column of the placebo data frame in one line of code.
+
+```{r}
+bp_data$placebo$pre_bp
+```
